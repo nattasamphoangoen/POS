@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const http = axios.create({ baseURL: '/api', timeout: 10000 })
+const apiBase = import.meta.env.VITE_API_URL || '/coffee-pos-api/api'
+const http = axios.create({ baseURL: apiBase, timeout: 10000 })
 
 http.interceptors.response.use(
   (r) => r,

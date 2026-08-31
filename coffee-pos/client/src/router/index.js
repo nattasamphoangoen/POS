@@ -7,6 +7,6 @@ const routes = [
   { path: '/admin/menu', name: 'menu-admin', component: () => import('../views/MenuAdminView.vue'), meta: { title: 'จัดการเมนู' } },
 ]
 
-const router = createRouter({ history: createWebHistory(), routes })
+const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes })
 router.afterEach((to) => { document.title = `${to.meta.title || ''} · Coffee POS` })
 export default router
