@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #faf6f2;
+  --color-brand-100: #f0e4d8;
+  --color-brand-400: #b98b5e;
+  --color-brand-600: #8a5a33;
+  --color-brand-700: #6f4526;
+  --font-sans: "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+}
+
+body { @apply bg-brand-50 text-stone-800 antialiased; }
