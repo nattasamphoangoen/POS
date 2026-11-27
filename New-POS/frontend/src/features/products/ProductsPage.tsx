@@ -22,11 +22,13 @@ import {
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import CategoryIcon from '@mui/icons-material/Category';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/Delete';
 import { api, formatTHB } from '../../services/api';
 import type { Category, Product, ProductOptionGroup } from '../../types/pos.types';
 import { ProductOptionsEditor } from './ProductOptionsEditor';
+import { CategoryManagerDialog } from './CategoryManagerDialog';
 
 function parseOptionGroups(json?: string | null): ProductOptionGroup[] {
   if (!json) return [];
@@ -42,6 +44,7 @@ export const ProductsPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
+  const [catManagerOpen, setCatManagerOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState({
     categoryId: 0,
@@ -126,13 +129,18 @@ export const ProductsPage: React.FC = () => {
 
   return (
     <Stack spacing={1}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
         <Typography variant="h6" color="primary">
           จัดการเมนูสินค้า & ตัวเลือกประจำเมนู
         </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
-          เพิ่มเมนูใหม่
-        </Button>
+        <Stack direction="row" spacing={0.5}>
+          <Button variant="outlined" color="secondary" startIcon={<CategoryIcon />} onClick={() => setCatManagerOpen(true)}>
+            จัดการหมวดหมู่
+          </Button>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
+            เพิ่มเมนูใหม่
+          </Button>
+        </Stack>
       </Box>
 
       <Paper sx={{ p: 1 }}>
@@ -237,6 +245,11 @@ export const ProductsPage: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
+      <CategoryManagerDialog
+        open={catManagerOpen}
+        onClose={() => setCatManagerOpen(false)}
+        onChanged={loadData}
+      />
     </Stack>
   );
 };

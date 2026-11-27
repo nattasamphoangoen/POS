@@ -51,6 +51,26 @@ public class CatalogController(AppDbContext db) : ControllerBase
         return Ok(cat);
     }
 
+    [Authorize(Roles = Roles.ManagerAndAbove)]
+    [HttpDelete("categories/{id:int}")]
+    public async Task<IActionResult> DeleteCategory(int id)
+    {
+        var cat = await db.Categories.FindAsync(id);
+        if (cat is null) return NotFound();
+
+        var hasProducts = await db.Products.AnyAsync(p => p.CategoryId == id);
+        if (hasProducts)
+        {
+            cat.IsActive = false;
+            await db.SaveChangesAsync();
+            return Ok(new { message = "หมวดหมู่นี้มีสินค้าอยู่ ระบบได้ปิดการแสดงผลแทนการลบ" });
+        }
+
+        db.Categories.Remove(cat);
+        await db.SaveChangesAsync();
+        return Ok(new { message = "ลบหมวดหมู่เรียบร้อย" });
+    }
+
     [Authorize]
     [HttpGet("products")]
     public async Task<IActionResult> GetProducts([FromQuery] bool includeUnavailable = false)
