@@ -140,8 +140,8 @@ public static class DbSeeder
             db.QrSettings.Add(new QrSetting
             {
                 Label = "PromptPay หลักของร้าน coT Coffee",
-                AccountName = "ร้านกาแฟ coT Coffee",
-                PromptPayId = "0812345678",
+                AccountName = "ณัฐฐา สำเภาเงิน",
+                PromptPayId = "0635151533",
                 IsActive = true,
                 UploadedByUserId = owner?.Id,
                 UpdatedAt = DateTime.UtcNow
