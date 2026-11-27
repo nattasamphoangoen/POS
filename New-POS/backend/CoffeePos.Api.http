@@ -1,0 +1,6 @@
+@CoffeePos.Api_HostAddress = http://localhost:5250
+
+GET {{CoffeePos.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
