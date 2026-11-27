@@ -9,6 +9,14 @@ public static class DbSeeder
     {
         await db.Database.EnsureCreatedAsync();
 
+        // Ensure OptionsJson column exists on existing SQL Server database without losing data
+        await db.Database.ExecuteSqlRawAsync(@"
+            IF COL_LENGTH('Products', 'OptionsJson') IS NULL
+            BEGIN
+                ALTER TABLE Products ADD OptionsJson NVARCHAR(MAX) NULL;
+            END
+        ");
+
         // 1. Seed Users (4 Roles)
         if (!await db.Users.AnyAsync())
         {

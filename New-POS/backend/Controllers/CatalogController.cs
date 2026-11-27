@@ -11,7 +11,7 @@ namespace CoffeePos.Api.Controllers;
 public class CatalogController(AppDbContext db) : ControllerBase
 {
     public record CategoryRequest(string Name, int DisplayOrder, bool IsActive = true);
-    public record ProductRequest(int CategoryId, string Name, string? Description, decimal Price, string? ImageUrl, bool IsAvailable = true);
+    public record ProductRequest(int CategoryId, string Name, string? Description, decimal Price, string? ImageUrl, string? OptionsJson = null, bool IsAvailable = true);
 
     [Authorize]
     [HttpGet("categories")]
@@ -70,6 +70,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
                 p.Description,
                 p.Price,
                 p.ImageUrl,
+                p.OptionsJson,
                 p.IsAvailable
             })
             .ToListAsync();
@@ -90,6 +91,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
             Description = req.Description?.Trim(),
             Price = req.Price,
             ImageUrl = req.ImageUrl?.Trim(),
+            OptionsJson = string.IsNullOrWhiteSpace(req.OptionsJson) ? null : req.OptionsJson,
             IsAvailable = req.IsAvailable
         };
         db.Products.Add(prod);
@@ -109,6 +111,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
         prod.Description = req.Description?.Trim();
         prod.Price = req.Price;
         prod.ImageUrl = req.ImageUrl?.Trim();
+        prod.OptionsJson = string.IsNullOrWhiteSpace(req.OptionsJson) ? null : req.OptionsJson;
         prod.IsAvailable = req.IsAvailable;
         await db.SaveChangesAsync();
         return Ok(prod);

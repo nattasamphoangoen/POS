@@ -17,6 +17,18 @@ export interface Category {
   isActive: boolean;
 }
 
+export interface ProductOptionChoice {
+  label: string;
+  priceDelta: number;
+}
+
+export interface ProductOptionGroup {
+  name: string;
+  multiSelect: boolean;
+  required: boolean;
+  choices: ProductOptionChoice[];
+}
+
 export interface Product {
   id: number;
   categoryId: number;
@@ -25,6 +37,7 @@ export interface Product {
   description?: string;
   price: number;
   imageUrl?: string;
+  optionsJson?: string | null;
   isAvailable: boolean;
 }
 
@@ -45,6 +58,7 @@ export interface CartItem {
   productId: number;
   productName: string;
   unitPrice: number;
+  extraPrice?: number;
   quantity: number;
   sweetLevel: string;
   iceLevel: string;

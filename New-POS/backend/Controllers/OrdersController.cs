@@ -18,7 +18,7 @@ public class OrdersController(
     CustomerDisplayStateService displayStateService,
     IHubContext<CustomerDisplayHub> hubContext) : ControllerBase
 {
-    public record CreateOrderItemDto(int ProductId, int Quantity, string? SweetLevel, string? IceLevel, string? Note);
+    public record CreateOrderItemDto(int ProductId, int Quantity, string? SweetLevel, string? IceLevel, string? Note, decimal ExtraPrice = 0);
     public record CreateOrderPaymentDto(int PaymentMethodId, decimal Amount, decimal? TenderedAmount, string? ReferenceNo);
     public record CheckoutOrderRequest(
         List<CreateOrderItemDto> Items,
@@ -61,14 +61,16 @@ public class OrdersController(
             if (!products.TryGetValue(itemReq.ProductId, out var prod))
                 return BadRequest(new { message = $"ไม่พบสินค้า ID {itemReq.ProductId}" });
 
-            var lineTotal = prod.Price * itemReq.Quantity;
+            var extraPrice = Math.Max(0, itemReq.ExtraPrice);
+            var unitPrice = prod.Price + extraPrice;
+            var lineTotal = unitPrice * itemReq.Quantity;
             subtotal += lineTotal;
 
             orderItems.Add(new OrderItem
             {
                 ProductId = prod.Id,
                 ProductName = prod.Name,
-                UnitPrice = prod.Price,
+                UnitPrice = unitPrice,
                 Quantity = itemReq.Quantity,
                 SweetLevel = itemReq.SweetLevel,
                 IceLevel = itemReq.IceLevel,

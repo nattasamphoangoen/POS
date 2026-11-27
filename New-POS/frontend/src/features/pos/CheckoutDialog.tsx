@@ -224,6 +224,7 @@ export const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
           sweetLevel: c.sweetLevel,
           iceLevel: c.iceLevel,
           note: c.note,
+          extraPrice: c.extraPrice || 0,
         })),
         payments: finalPayments.map((p) => ({
           paymentMethodId: p.paymentMethodId,

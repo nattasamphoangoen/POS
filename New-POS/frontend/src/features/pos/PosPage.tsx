@@ -29,13 +29,38 @@ import PrintIcon from '@mui/icons-material/Print';
 import { api, formatBaht } from '../../services/api';
 import type { CartItem, Category, CompletedReceipt, PaymentMethod, Product } from '../../types/pos.types';
 import { CheckoutDialog } from './CheckoutDialog';
-import { DrinkOptionDialog, type DrinkCustomization } from './DrinkOptionDialog';
+import { DrinkOptionDialog, parseProductOptions, type DrinkCustomization } from './DrinkOptionDialog';
 import { ReceiptDialog } from './ReceiptDialog';
 import { printReceiptAuto } from './printReceipt';
 
+const isAddonProduct = (p: Product) => /ท็อปปิ้ง|เพิ่มเติม|addon/i.test(p.categoryName);
 const isBakeryOrFood = (p: Product) => /เบเกอรี่|ขนม|อาหาร|เค้ก|ครัวซองต์|ท็อปปิ้ง|เพิ่มเติม|bakery|food|addon/i.test(`${p.categoryName} ${p.name}`);
 
+const CART_STORAGE_KEY = 'pos_draft_cart';
+
+interface DraftCart {
+  cart: CartItem[];
+  discount: number;
+  orderNote: string;
+}
+
+const loadDraftCart = (): DraftCart => {
+  try {
+    const raw = sessionStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return { cart: [], discount: 0, orderNote: '' };
+    const parsed = JSON.parse(raw) as Partial<DraftCart>;
+    return {
+      cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+      discount: typeof parsed.discount === 'number' ? parsed.discount : 0,
+      orderNote: typeof parsed.orderNote === 'string' ? parsed.orderNote : '',
+    };
+  } catch {
+    return { cart: [], discount: 0, orderNote: '' };
+  }
+};
+
 export const PosPage: React.FC = () => {
+  const initialDraft = useMemo(() => loadDraftCart(), []);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
@@ -47,11 +72,19 @@ export const PosPage: React.FC = () => {
   const [lastReceipt, setLastReceipt] = useState<CompletedReceipt | null>(null);
   const [autoPrint, setAutoPrint] = useState<boolean>(() => localStorage.getItem('pos_auto_print') !== 'false');
 
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [discount, setDiscount] = useState<number>(0);
-  const [orderNote, setOrderNote] = useState('');
+  const [cart, setCart] = useState<CartItem[]>(initialDraft.cart);
+  const [discount, setDiscount] = useState<number>(initialDraft.discount);
+  const [orderNote, setOrderNote] = useState(initialDraft.orderNote);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [toast, setToast] = useState<string>('');
+
+  useEffect(() => {
+    if (cart.length === 0 && discount === 0 && !orderNote) {
+      sessionStorage.removeItem(CART_STORAGE_KEY);
+    } else {
+      sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ cart, discount, orderNote }));
+    }
+  }, [cart, discount, orderNote]);
 
   const fetchNextQueue = () => {
     api
@@ -124,36 +157,63 @@ export const PosPage: React.FC = () => {
       .catch(() => {});
   };
 
+  const availableAddons = useMemo(() => products.filter(isAddonProduct), [products]);
+
   const addToCartWithOptions = (product: Product, opts: DrinkCustomization) => {
-    const key = `${product.id}|${opts.sweetLevel}|${opts.iceLevel}|${opts.note}`;
+    const addonNote = opts.addons.length > 0 ? `+ ${opts.addons.map((a) => a.name).join(', ')}` : '';
+    const combinedNote = [addonNote, opts.note].filter(Boolean).join(' • ');
+    const effectiveUnitPrice = product.price + (opts.extraPrice || 0);
+    const key = `${product.id}|${effectiveUnitPrice}|${opts.sweetLevel}|${opts.iceLevel}|${combinedNote}`;
+
     setCart((prev) => {
-      const idx = prev.findIndex((i) => i.key === key);
-      let next: CartItem[];
+      let next = [...prev];
+      const idx = next.findIndex((i) => i.key === key);
       if (idx >= 0) {
-        next = prev.map((item, i) => (i === idx ? { ...item, quantity: item.quantity + opts.quantity } : item));
+        next[idx] = { ...next[idx], quantity: next[idx].quantity + opts.quantity };
       } else {
-        next = [
-          ...prev,
-          {
-            key,
-            productId: product.id,
-            productName: product.name,
-            unitPrice: product.price,
-            quantity: opts.quantity,
-            sweetLevel: opts.sweetLevel,
-            iceLevel: opts.iceLevel,
-            note: opts.note || undefined,
-          },
-        ];
+        next.push({
+          key,
+          productId: product.id,
+          productName: product.name,
+          unitPrice: effectiveUnitPrice,
+          extraPrice: opts.extraPrice || 0,
+          quantity: opts.quantity,
+          sweetLevel: opts.sweetLevel,
+          iceLevel: opts.iceLevel,
+          note: combinedNote || undefined,
+        });
       }
+
+      // Add selected fallback add-ons as linked items so pricing and sales reports stay 100% accurate
+      for (const addon of opts.addons) {
+        const addonKey = `addon|${addon.id}|for|${product.id}`;
+        const aIdx = next.findIndex((i) => i.key === addonKey);
+        if (aIdx >= 0) {
+          next[aIdx] = { ...next[aIdx], quantity: next[aIdx].quantity + opts.quantity };
+        } else {
+          next.push({
+            key: addonKey,
+            productId: addon.id,
+            productName: `+ ${addon.name}`,
+            unitPrice: addon.price,
+            extraPrice: 0,
+            quantity: opts.quantity,
+            sweetLevel: '',
+            iceLevel: '',
+            note: `สำหรับ ${product.name}`,
+          });
+        }
+      }
+
       syncCartToMonitor(next);
       return next;
     });
   };
 
   const handleProductClick = (product: Product) => {
-    if (isBakeryOrFood(product)) {
-      addToCartWithOptions(product, { quantity: 1, sweetLevel: '', iceLevel: '', note: '' });
+    const hasCustomOptions = parseProductOptions(product.optionsJson).length > 0;
+    if (!hasCustomOptions && isBakeryOrFood(product)) {
+      addToCartWithOptions(product, { quantity: 1, sweetLevel: '', iceLevel: '', note: '', extraPrice: 0, addons: [] });
     } else {
       setCustomizingProduct(product);
     }
@@ -411,6 +471,7 @@ export const PosPage: React.FC = () => {
 
       <DrinkOptionDialog
         product={customizingProduct}
+        availableAddons={availableAddons}
         onClose={() => setCustomizingProduct(null)}
         onConfirm={(prod, opts) => {
           addToCartWithOptions(prod, opts);

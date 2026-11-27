@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Divider,
   Stack,
   TextField,
@@ -16,17 +15,11 @@ import TvIcon from '@mui/icons-material/Tv';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 
-const DEMO_ACCOUNTS = [
-  { label: 'เจ้าของร้าน (superadmin)', username: 'owner', password: 'Owner@123', color: 'primary' as const },
-  { label: 'ผู้จัดการ (admin2)', username: 'manager', password: 'Manager@123', color: 'secondary' as const },
-  { label: 'พนักงาน (admin1)', username: 'staff', password: 'Staff@123', color: 'info' as const },
-];
-
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState('owner');
-  const [password, setPassword] = useState('Owner@123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -60,9 +53,9 @@ export const LoginPage: React.FC = () => {
         p: 1,
       }}
     >
-      <Card sx={{ maxWidth: 420, width: '100%' }} elevation={3}>
+      <Card sx={{ maxWidth: 400, width: '100%' }} elevation={3}>
         <CardContent sx={{ p: 2 }}>
-          <Stack spacing={1.5} sx={{ alignItems: "center",  mb: 1.5 }}>
+          <Stack spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
             <Box
               sx={{
                 width: 48,
@@ -81,7 +74,7 @@ export const LoginPage: React.FC = () => {
               coT Coffee POS System
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-              ระบบขายหน้าร้านกาแฟ พร้อม PromptPay QR ล็อกยอดเงิน & จอฝั่งลูกค้า
+              เข้าสู่ระบบสำหรับพนักงาน ผู้จัดการ และเจ้าของร้าน
             </Typography>
           </Stack>
 
@@ -97,6 +90,7 @@ export const LoginPage: React.FC = () => {
                 label="ชื่อผู้ใช้ (Username)"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
                 fullWidth
                 required
               />
@@ -105,6 +99,7 @@ export const LoginPage: React.FC = () => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
                 fullWidth
                 required
               />
@@ -112,23 +107,6 @@ export const LoginPage: React.FC = () => {
                 {submitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
               </Button>
             </Stack>
-          </Box>
-
-          <Divider sx={{ my: 1.5 }}>บัญชีทดสอบ (คลิกเพื่อกรอก)</Divider>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
-            {DEMO_ACCOUNTS.map((acc) => (
-              <Chip
-                key={acc.username}
-                label={acc.label}
-                color={acc.color}
-                variant="outlined"
-                onClick={() => {
-                  setUsername(acc.username);
-                  setPassword(acc.password);
-                }}
-                clickable
-              />
-            ))}
           </Box>
 
           <Divider sx={{ my: 1.5 }} />

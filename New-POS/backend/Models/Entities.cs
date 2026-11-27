@@ -65,6 +65,7 @@ public class Product
     public decimal Price { get; set; }
     [MaxLength(500)]
     public string? ImageUrl { get; set; }
+    public string? OptionsJson { get; set; }
     public bool IsAvailable { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
