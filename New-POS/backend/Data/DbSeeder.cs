@@ -119,7 +119,7 @@ public static class DbSeeder
             var methods = new List<PaymentMethod>
             {
                 new() { Code = "CASH", Name = "เงินสด (Cash)", Type = "cash", Description = "ชำระเงินสดที่เคาน์เตอร์ พร้อมคำนวณเงินทอน", DisplayOrder = 1 },
-                new() { Code = "PROMPTPAY_QR", Name = "PromptPay QR (ล็อกยอดเงิน)", Type = "promptpay", Description = "สแกน QR พร้อมเพย์ที่จอฝั่งลูกค้า ล็อกยอดอัตโนมัติ", DisplayOrder = 2 },
+                new() { Code = "PROMPTPAY_QR", Name = "PromptPay QR ", Type = "promptpay", Description = "สแกน QR พร้อมเพย์ที่จอฝั่งลูกค้า ล็อกยอดอัตโนมัติ", DisplayOrder = 2 },
                 new() { Code = "CREDIT_CARD", Name = "บัตรเครดิต / เดบิต", Type = "card", Description = "Visa / Mastercard / JCB / UnionPay", DisplayOrder = 3 },
                 new() { Code = "TRUEMONEY", Name = "TrueMoney Wallet", Type = "ewallet", Description = "ชำระผ่านแอป TrueMoney", DisplayOrder = 4 },
                 new() { Code = "LINEPAY", Name = "Rabbit LINE Pay", Type = "ewallet", Description = "ชำระผ่าน Rabbit LINE Pay", DisplayOrder = 5 },
