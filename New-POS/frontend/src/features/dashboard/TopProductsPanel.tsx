@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Box,
   Chip,
@@ -11,23 +11,33 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from '@mui/material';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import { formatTHB } from '../../services/api';
-import type { ProductSoldRow } from '../../types/pos.types';
+} from "@mui/material";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import { formatTHB } from "../../services/api";
+import type { ProductSoldRow } from "../../types/pos.types";
 
 interface TopProductsPanelProps {
   products: ProductSoldRow[];
 }
 
-export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({ products }) => {
+export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({
+  products,
+}) => {
   const top5 = products.slice(0, 5);
 
   return (
     <Paper sx={{ p: 1.25 }} elevation={1}>
-      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mb: 1 }}>
+      <Stack
+        direction="row"
+        spacing={0.75}
+        sx={{ alignItems: "center", mb: 1 }}
+      >
         <EmojiEventsIcon color="secondary" />
-        <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 700 }}>
+        <Typography
+          variant="subtitle1"
+          color="primary"
+          sx={{ fontWeight: 700 }}
+        >
           เมนูขายดีและยอดนิยม (เรียงตามจำนวนแก้ว/ชิ้นที่ขายได้)
         </Typography>
       </Stack>
@@ -36,8 +46,8 @@ export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({ products }) 
       {top5.length > 0 && (
         <Box
           sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
             gap: 0.75,
             mb: 1.25,
           }}
@@ -48,24 +58,41 @@ export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({ products }) 
               variant="outlined"
               sx={{
                 p: 0.75,
-                bgcolor: idx === 0 ? '#FFF8E1' : '#FAF8F5',
-                borderColor: idx === 0 ? '#FFB300' : 'divider',
+                bgcolor: idx === 0 ? "#FFF8E1" : "#FAF8F5",
+                borderColor: idx === 0 ? "#FFB300" : "divider",
               }}
             >
-              <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.25 }}>
+              <Stack
+                direction="row"
+                sx={{
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  mb: 0.25,
+                }}
+              >
                 <Chip
                   label={`อันดับ #${idx + 1}`}
-                  color={idx === 0 ? 'warning' : idx === 1 ? 'secondary' : 'default'}
+                  color={
+                    idx === 0 ? "warning" : idx === 1 ? "secondary" : "default"
+                  }
                   sx={{ fontWeight: 700 }}
                 />
-                <Typography variant="caption" color="primary" sx={{ fontWeight: 700 }}>
+                <Typography
+                  variant="caption"
+                  color="primary"
+                  sx={{ fontWeight: 700 }}
+                >
                   {item.quantitySold} แก้ว/ชิ้น
                 </Typography>
               </Stack>
               <Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>
                 {item.productName}
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block" }}
+              >
                 {item.orderCount} ออเดอร์ • ฿{formatTHB(item.totalRevenue)}
               </Typography>
             </Paper>
@@ -107,7 +134,10 @@ export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({ products }) 
                       </Typography>
                     )}
                   </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                  <TableCell
+                    align="right"
+                    sx={{ fontWeight: 700, color: "primary.main" }}
+                  >
                     {p.quantitySold}
                   </TableCell>
                   <TableCell align="right">{p.orderCount}</TableCell>
@@ -116,7 +146,7 @@ export const TopProductsPanel: React.FC<TopProductsPanelProps> = ({ products }) 
                   </TableCell>
                   <TableCell>
                     {p.topOptions && p.topOptions.length > 0 ? (
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
                         {p.topOptions.map((opt, oi) => (
                           <Chip key={oi} label={opt} variant="outlined" />
                         ))}

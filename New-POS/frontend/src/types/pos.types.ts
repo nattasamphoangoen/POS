@@ -1,4 +1,4 @@
-export type UserRole = 'superadmin' | 'admin2' | 'admin1' | 'user';
+export type UserRole = "superadmin" | "admin2" | "admin1" | "user";
 
 export interface AuthUser {
   id: number;
@@ -46,7 +46,13 @@ export interface Product {
   isAvailable: boolean;
 }
 
-export type PaymentMethodType = 'cash' | 'promptpay' | 'card' | 'ewallet' | 'transfer' | 'other';
+export type PaymentMethodType =
+  | "cash"
+  | "promptpay"
+  | "card"
+  | "ewallet"
+  | "transfer"
+  | "other";
 
 export interface PaymentMethod {
   id: number;
@@ -82,7 +88,7 @@ export interface CustomerDisplayItem {
 }
 
 export interface CustomerDisplayState {
-  mode: 'idle' | 'cart' | 'payment' | 'paid';
+  mode: "idle" | "cart" | "payment" | "paid";
   queueNumber?: string;
   orderNumber?: string;
   items: CustomerDisplayItem[];

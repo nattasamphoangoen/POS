@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Box,
   Button,
@@ -13,78 +13,78 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import BlockIcon from '@mui/icons-material/Block';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
-import type { ProductOptionGroup } from '../../types/pos.types';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
+import BlockIcon from "@mui/icons-material/Block";
+import StarIcon from "@mui/icons-material/Star";
+import StarBorderIcon from "@mui/icons-material/StarBorder";
+import type { ProductOptionGroup } from "../../types/pos.types";
 
 const PRESET_GROUPS: { label: string; group: ProductOptionGroup }[] = [
   {
-    label: '+ รูปแบบ (ร้อน/เย็น/ปั่น)',
+    label: "+ รูปแบบ (ร้อน/เย็น/ปั่น)",
     group: {
-      name: 'รูปแบบเครื่องดื่ม',
+      name: "รูปแบบเครื่องดื่ม",
       multiSelect: false,
       required: true,
       choices: [
-        { label: 'ร้อน', priceDelta: 0 },
-        { label: 'เย็น', priceDelta: 0 },
-        { label: 'ปั่น', priceDelta: 10 },
+        { label: "ร้อน", priceDelta: 0 },
+        { label: "เย็น", priceDelta: 0 },
+        { label: "ปั่น", priceDelta: 10 },
       ],
     },
   },
   {
-    label: '+ ความหวาน (0-100%)',
+    label: "+ ความหวาน (0-100%)",
     group: {
-      name: 'ระดับความหวาน',
+      name: "ระดับความหวาน",
       multiSelect: false,
       required: true,
       choices: [
-        { label: '100% ปกติ', priceDelta: 0 },
-        { label: '75%', priceDelta: 0 },
-        { label: '50%', priceDelta: 0 },
-        { label: '25%', priceDelta: 0 },
-        { label: '0% ไม่หวาน', priceDelta: 0 },
+        { label: "100% ปกติ", priceDelta: 0 },
+        { label: "75%", priceDelta: 0 },
+        { label: "50%", priceDelta: 0 },
+        { label: "25%", priceDelta: 0 },
+        { label: "0% ไม่หวาน", priceDelta: 0 },
       ],
     },
   },
   {
-    label: '+ ชนิดนม',
+    label: "+ ชนิดนม",
     group: {
-      name: 'ชนิดนม',
+      name: "ชนิดนม",
       multiSelect: false,
       required: false,
       choices: [
-        { label: 'นมโค', priceDelta: 0 },
-        { label: 'นมโอ๊ต', priceDelta: 25 },
-        { label: 'นมอัลมอนด์', priceDelta: 25 },
+        { label: "นมโค", priceDelta: 0 },
+        { label: "นมโอ๊ต", priceDelta: 25 },
+        { label: "นมอัลมอนด์", priceDelta: 25 },
       ],
     },
   },
   {
-    label: '+ น้ำแข็ง',
+    label: "+ น้ำแข็ง",
     group: {
-      name: 'น้ำแข็ง',
+      name: "น้ำแข็ง",
       multiSelect: false,
       required: false,
       choices: [
-        { label: 'น้ำแข็งปกติ', priceDelta: 0 },
-        { label: 'น้ำแข็งน้อย', priceDelta: 0 },
-        { label: 'แยกน้ำแข็ง', priceDelta: 0 },
+        { label: "น้ำแข็งปกติ", priceDelta: 0 },
+        { label: "น้ำแข็งน้อย", priceDelta: 0 },
+        { label: "แยกน้ำแข็ง", priceDelta: 0 },
       ],
     },
   },
   {
-    label: '+ ท็อปปิ้ง / เพิ่มช็อต',
+    label: "+ ท็อปปิ้ง / เพิ่มช็อต",
     group: {
-      name: 'เพิ่มเติม / ท็อปปิ้ง',
+      name: "เพิ่มเติม / ท็อปปิ้ง",
       multiSelect: true,
       required: false,
       choices: [
-        { label: 'เพิ่มช็อตกาแฟ', priceDelta: 20 },
-        { label: 'เพิ่มโกโก้', priceDelta: 15 },
+        { label: "เพิ่มช็อตกาแฟ", priceDelta: 20 },
+        { label: "เพิ่มโกโก้", priceDelta: 15 },
       ],
     },
   },
@@ -95,7 +95,10 @@ interface ProductOptionsEditorProps {
   onChange: (next: ProductOptionGroup[]) => void;
 }
 
-export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ groups, onChange }) => {
+export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({
+  groups,
+  onChange,
+}) => {
   // Track which group/choice rule editor is expanded: "g-0" or "c-0-1"
   const [openRuleKey, setOpenRuleKey] = useState<string | null>(null);
 
@@ -106,7 +109,7 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
     };
 
     // Smart default: if adding "น้ำแข็ง" and a "รูปแบบเครื่องดื่ม" group exists with ร้อน/ปั่น, auto-disable ice on ร้อน/ปั่น
-    if (cloned.name === 'น้ำแข็ง') {
+    if (cloned.name === "น้ำแข็ง") {
       const tempGroup = groups.find((g) => /รูปแบบ|ร้อน|เย็น/i.test(g.name));
       if (tempGroup) {
         const autoRules = tempGroup.choices
@@ -125,10 +128,10 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
     onChange([
       ...groups,
       {
-        name: 'ตัวเลือกเพิ่มเติม',
+        name: "ตัวเลือกเพิ่มเติม",
         multiSelect: false,
         required: false,
-        choices: [{ label: 'ตัวเลือก 1', priceDelta: 0 }],
+        choices: [{ label: "ตัวเลือก 1", priceDelta: 0 }],
       },
     ]);
   };
@@ -144,14 +147,19 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
   const addChoice = (gIdx: number) => {
     const g = groups[gIdx];
     updateGroup(gIdx, {
-      choices: [...g.choices, { label: '', priceDelta: 0 }],
+      choices: [...g.choices, { label: "", priceDelta: 0 }],
     });
   };
 
   const updateChoice = (
     gIdx: number,
     cIdx: number,
-    patch: Partial<{ label: string; priceDelta: number; isDefault: boolean; disabledWhen: string[] }>
+    patch: Partial<{
+      label: string;
+      priceDelta: number;
+      isDefault: boolean;
+      disabledWhen: string[];
+    }>,
   ) => {
     const g = groups[gIdx];
     updateGroup(gIdx, {
@@ -179,7 +187,9 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
     });
   };
 
-  const getOtherChoices = (excludeGroupIdx: number): { key: string; display: string }[] => {
+  const getOtherChoices = (
+    excludeGroupIdx: number,
+  ): { key: string; display: string }[] => {
     const list: { key: string; display: string }[] = [];
     groups.forEach((g, idx) => {
       if (idx === excludeGroupIdx || !g.name.trim()) return;
@@ -194,19 +204,28 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
     return list;
   };
 
-  const toggleRuleInList = (current: string[] | undefined, ruleKey: string): string[] => {
+  const toggleRuleInList = (
+    current: string[] | undefined,
+    ruleKey: string,
+  ): string[] => {
     const arr = current || [];
-    return arr.includes(ruleKey) ? arr.filter((k) => k !== ruleKey) : [...arr, ruleKey];
+    return arr.includes(ruleKey)
+      ? arr.filter((k) => k !== ruleKey)
+      : [...arr, ruleKey];
   };
 
   return (
     <Box>
-      <Typography variant="subtitle2" color="primary" sx={{ fontWeight: 700, mb: 0.5 }}>
+      <Typography
+        variant="subtitle2"
+        color="primary"
+        sx={{ fontWeight: 700, mb: 0.5 }}
+      >
         กำหนดตัวเลือกเฉพาะของเมนูนี้ & เงื่อนไขห้ามเลือกคู่กัน
       </Typography>
 
       {/* Preset Quick Add Chips */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mb: 1 }}>
         {PRESET_GROUPS.map((p) => (
           <Chip
             key={p.label}
@@ -217,12 +236,23 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
             onClick={() => addPreset(p.group)}
           />
         ))}
-        <Chip label="+ สร้างกลุ่มตัวเลือกเอง" color="primary" variant="outlined" clickable onClick={addEmptyGroup} />
+        <Chip
+          label="+ สร้างกลุ่มตัวเลือกเอง"
+          color="primary"
+          variant="outlined"
+          clickable
+          onClick={addEmptyGroup}
+        />
       </Box>
 
       {groups.length === 0 ? (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-          ยังไม่ได้กำหนดตัวเลือกเฉพาะ — คลิกปุ่มด้านบนเพื่อเพิ่มกลุ่มตัวเลือก เช่น ร้อน/เย็น, ความหวาน, ชนิดนม, น้ำแข็ง, เพิ่มช็อต
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", mb: 0.5 }}
+        >
+          ยังไม่ได้กำหนดตัวเลือกเฉพาะ — คลิกปุ่มด้านบนเพื่อเพิ่มกลุ่มตัวเลือก
+          เช่น ร้อน/เย็น, ความหวาน, ชนิดนม, น้ำแข็ง, เพิ่มช็อต
         </Typography>
       ) : (
         <Stack spacing={1}>
@@ -232,12 +262,22 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
             const groupRuleCount = group.disabledWhen?.length || 0;
 
             return (
-              <Paper key={gIdx} variant="outlined" sx={{ p: 1, bgcolor: '#FAF8F5' }}>
-                <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mb: 0.75 }}>
+              <Paper
+                key={gIdx}
+                variant="outlined"
+                sx={{ p: 1, bgcolor: "#FAF8F5" }}
+              >
+                <Stack
+                  direction="row"
+                  spacing={0.5}
+                  sx={{ alignItems: "center", mb: 0.75 }}
+                >
                   <TextField
                     label="ชื่อกลุ่มตัวเลือก"
                     value={group.name}
-                    onChange={(e) => updateGroup(gIdx, { name: e.target.value })}
+                    onChange={(e) =>
+                      updateGroup(gIdx, { name: e.target.value })
+                    }
                     sx={{ flexGrow: 1 }}
                   />
                   <FormControlLabel
@@ -245,47 +285,85 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
                       <Switch
                         size="small"
                         checked={group.multiSelect}
-                        onChange={(e) => updateGroup(gIdx, { multiSelect: e.target.checked })}
+                        onChange={(e) =>
+                          updateGroup(gIdx, { multiSelect: e.target.checked })
+                        }
                       />
                     }
-                    label={<Typography variant="caption">เลือกหลายอัน</Typography>}
+                    label={
+                      <Typography variant="caption">เลือกหลายอัน</Typography>
+                    }
                     sx={{ mx: 0.5 }}
                   />
                   {otherChoices.length > 0 && (
                     <Tooltip title="ตั้งเงื่อนไขซ่อน/ปิดกลุ่มนี้เมื่อเลือกตัวเลือกอื่น (เช่น เลือกร้อน -> ซ่อนน้ำแข็ง)">
                       <Chip
                         icon={<BlockIcon />}
-                        label={groupRuleCount > 0 ? `เงื่อนไข (${groupRuleCount})` : 'เงื่อนไขกลุ่ม'}
-                        color={groupRuleCount > 0 ? 'warning' : 'default'}
-                        variant={openRuleKey === groupRuleKey || groupRuleCount > 0 ? 'filled' : 'outlined'}
+                        label={
+                          groupRuleCount > 0
+                            ? `เงื่อนไข (${groupRuleCount})`
+                            : "เงื่อนไขกลุ่ม"
+                        }
+                        color={groupRuleCount > 0 ? "warning" : "default"}
+                        variant={
+                          openRuleKey === groupRuleKey || groupRuleCount > 0
+                            ? "filled"
+                            : "outlined"
+                        }
                         clickable
-                        onClick={() => setOpenRuleKey(openRuleKey === groupRuleKey ? null : groupRuleKey)}
+                        onClick={() =>
+                          setOpenRuleKey(
+                            openRuleKey === groupRuleKey ? null : groupRuleKey,
+                          )
+                        }
                       />
                     </Tooltip>
                   )}
-                  <IconButton color="error" size="small" onClick={() => removeGroup(gIdx)}>
+                  <IconButton
+                    color="error"
+                    size="small"
+                    onClick={() => removeGroup(gIdx)}
+                  >
                     <DeleteIcon fontSize="small" />
                   </IconButton>
                 </Stack>
 
                 {/* Group-level exclusion rule editor */}
                 <Collapse in={openRuleKey === groupRuleKey}>
-                  <Box sx={{ p: 0.75, mb: 0.75, bgcolor: '#FFF3E0', borderRadius: 1, border: '1px solid #FFCC80' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', mb: 0.5 }}>
+                  <Box
+                    sx={{
+                      p: 0.75,
+                      mb: 0.75,
+                      bgcolor: "#FFF3E0",
+                      borderRadius: 1,
+                      border: "1px solid #FFCC80",
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      sx={{ fontWeight: 700, display: "block", mb: 0.5 }}
+                    >
                       ปิด/ซ่อนกลุ่ม "{group.name}" ทั้งหมด เมื่อลูกค้าเลือก:
                     </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
                       {otherChoices.map((oc) => {
-                        const active = (group.disabledWhen || []).includes(oc.key);
+                        const active = (group.disabledWhen || []).includes(
+                          oc.key,
+                        );
                         return (
                           <Chip
                             key={oc.key}
                             label={oc.display}
-                            color={active ? 'error' : 'default'}
-                            variant={active ? 'filled' : 'outlined'}
+                            color={active ? "error" : "default"}
+                            variant={active ? "filled" : "outlined"}
                             clickable
                             onClick={() =>
-                              updateGroup(gIdx, { disabledWhen: toggleRuleInList(group.disabledWhen, oc.key) })
+                              updateGroup(gIdx, {
+                                disabledWhen: toggleRuleInList(
+                                  group.disabledWhen,
+                                  oc.key,
+                                ),
+                              })
                             }
                           />
                         );
@@ -301,20 +379,38 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
                     const choiceRuleCount = choice.disabledWhen?.length || 0;
                     return (
                       <Box key={cIdx}>
-                        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                          <Tooltip title={choice.isDefault ? 'ค่าเริ่มต้น (Default) — คลิกเพื่อยกเลิก' : 'ตั้งเป็นค่าเริ่มต้น (Default)'}>
+                        <Stack
+                          direction="row"
+                          spacing={0.5}
+                          sx={{ alignItems: "center" }}
+                        >
+                          <Tooltip
+                            title={
+                              choice.isDefault
+                                ? "ค่าเริ่มต้น (Default) — คลิกเพื่อยกเลิก"
+                                : "ตั้งเป็นค่าเริ่มต้น (Default)"
+                            }
+                          >
                             <IconButton
                               size="small"
-                              color={choice.isDefault ? 'warning' : 'default'}
+                              color={choice.isDefault ? "warning" : "default"}
                               onClick={() => toggleDefaultChoice(gIdx, cIdx)}
                             >
-                              {choice.isDefault ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
+                              {choice.isDefault ? (
+                                <StarIcon fontSize="small" />
+                              ) : (
+                                <StarBorderIcon fontSize="small" />
+                              )}
                             </IconButton>
                           </Tooltip>
                           <TextField
                             placeholder="ชื่อตัวเลือก (เช่น ร้อน, 25%, นมโอ๊ต, เพิ่มช็อต)"
                             value={choice.label}
-                            onChange={(e) => updateChoice(gIdx, cIdx, { label: e.target.value })}
+                            onChange={(e) =>
+                              updateChoice(gIdx, cIdx, {
+                                label: e.target.value,
+                              })
+                            }
                             sx={{ flexGrow: 1 }}
                           />
                           <TextField
@@ -322,7 +418,12 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
                             type="number"
                             value={choice.priceDelta}
                             onChange={(e) =>
-                              updateChoice(gIdx, cIdx, { priceDelta: Math.max(0, Number(e.target.value) || 0) })
+                              updateChoice(gIdx, cIdx, {
+                                priceDelta: Math.max(
+                                  0,
+                                  Number(e.target.value) || 0,
+                                ),
+                              })
                             }
                             sx={{ width: 88 }}
                             slotProps={{ htmlInput: { min: 0 } }}
@@ -331,8 +432,16 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
                             <Tooltip title="ตั้งเงื่อนไขห้ามเลือกตัวเลือกย่อยนี้เมื่อเลือกตัวเลือกอื่น">
                               <IconButton
                                 size="small"
-                                color={choiceRuleCount > 0 ? 'warning' : 'default'}
-                                onClick={() => setOpenRuleKey(openRuleKey === choiceRuleKey ? null : choiceRuleKey)}
+                                color={
+                                  choiceRuleCount > 0 ? "warning" : "default"
+                                }
+                                onClick={() =>
+                                  setOpenRuleKey(
+                                    openRuleKey === choiceRuleKey
+                                      ? null
+                                      : choiceRuleKey,
+                                  )
+                                }
                               >
                                 <BlockIcon fontSize="small" />
                               </IconButton>
@@ -350,23 +459,50 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
 
                         {/* Choice-level exclusion rule editor */}
                         <Collapse in={openRuleKey === choiceRuleKey}>
-                          <Box sx={{ p: 0.75, mt: 0.5, bgcolor: '#FFF3E0', borderRadius: 1, border: '1px solid #FFCC80' }}>
-                            <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', mb: 0.5 }}>
-                              เมื่อเลือก "{choice.label || 'ตัวเลือกนี้'}" จะไม่สามารถเลือกคู่กับ:
+                          <Box
+                            sx={{
+                              p: 0.75,
+                              mt: 0.5,
+                              bgcolor: "#FFF3E0",
+                              borderRadius: 1,
+                              border: "1px solid #FFCC80",
+                            }}
+                          >
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                fontWeight: 700,
+                                display: "block",
+                                mb: 0.5,
+                              }}
+                            >
+                              เมื่อเลือก "{choice.label || "ตัวเลือกนี้"}"
+                              จะไม่สามารถเลือกคู่กับ:
                             </Typography>
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: 0.5,
+                              }}
+                            >
                               {otherChoices.map((oc) => {
-                                const active = (choice.disabledWhen || []).includes(oc.key);
+                                const active = (
+                                  choice.disabledWhen || []
+                                ).includes(oc.key);
                                 return (
                                   <Chip
                                     key={oc.key}
                                     label={oc.display}
-                                    color={active ? 'error' : 'default'}
-                                    variant={active ? 'filled' : 'outlined'}
+                                    color={active ? "error" : "default"}
+                                    variant={active ? "filled" : "outlined"}
                                     clickable
                                     onClick={() =>
                                       updateChoice(gIdx, cIdx, {
-                                        disabledWhen: toggleRuleInList(choice.disabledWhen, oc.key),
+                                        disabledWhen: toggleRuleInList(
+                                          choice.disabledWhen,
+                                          oc.key,
+                                        ),
                                       })
                                     }
                                   />
@@ -381,7 +517,11 @@ export const ProductOptionsEditor: React.FC<ProductOptionsEditorProps> = ({ grou
                 </Stack>
 
                 <Divider sx={{ my: 0.75 }} />
-                <Button size="small" startIcon={<AddIcon />} onClick={() => addChoice(gIdx)}>
+                <Button
+                  size="small"
+                  startIcon={<AddIcon />}
+                  onClick={() => addChoice(gIdx)}
+                >
                   เพิ่มตัวเลือกในกลุ่มนี้
                 </Button>
               </Paper>

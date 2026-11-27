@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -18,25 +18,39 @@ import {
   Tabs,
   TextField,
   Typography,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
-import DeleteOutlineIcon from '@mui/icons-material/Delete';
-import PaymentIcon from '@mui/icons-material/Payment';
-import TvIcon from '@mui/icons-material/Tv';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import PrintIcon from '@mui/icons-material/Print';
-import { api, formatBaht } from '../../services/api';
-import type { CartItem, Category, CompletedReceipt, PaymentMethod, Product } from '../../types/pos.types';
-import { CheckoutDialog } from './CheckoutDialog';
-import { DrinkOptionDialog, parseProductOptions, type DrinkCustomization } from './DrinkOptionDialog';
-import { ReceiptDialog } from './ReceiptDialog';
-import { printReceiptAuto } from './printReceipt';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import DeleteOutlineIcon from "@mui/icons-material/Delete";
+import PaymentIcon from "@mui/icons-material/Payment";
+import TvIcon from "@mui/icons-material/Tv";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import PrintIcon from "@mui/icons-material/Print";
+import { api, formatBaht } from "../../services/api";
+import type {
+  CartItem,
+  Category,
+  CompletedReceipt,
+  PaymentMethod,
+  Product,
+} from "../../types/pos.types";
+import { CheckoutDialog } from "./CheckoutDialog";
+import {
+  DrinkOptionDialog,
+  parseProductOptions,
+  type DrinkCustomization,
+} from "./DrinkOptionDialog";
+import { ReceiptDialog } from "./ReceiptDialog";
+import { printReceiptAuto } from "./printReceipt";
 
-const isAddonProduct = (p: Product) => /ท็อปปิ้ง|เพิ่มเติม|addon/i.test(p.categoryName);
-const isBakeryOrFood = (p: Product) => /เบเกอรี่|ขนม|อาหาร|เค้ก|ครัวซองต์|ท็อปปิ้ง|เพิ่มเติม|bakery|food|addon/i.test(`${p.categoryName} ${p.name}`);
+const isAddonProduct = (p: Product) =>
+  /ท็อปปิ้ง|เพิ่มเติม|addon/i.test(p.categoryName);
+const isBakeryOrFood = (p: Product) =>
+  /เบเกอรี่|ขนม|อาหาร|เค้ก|ครัวซองต์|ท็อปปิ้ง|เพิ่มเติม|bakery|food|addon/i.test(
+    `${p.categoryName} ${p.name}`,
+  );
 
-const CART_STORAGE_KEY = 'pos_draft_cart';
+const CART_STORAGE_KEY = "pos_draft_cart";
 
 interface DraftCart {
   cart: CartItem[];
@@ -47,15 +61,15 @@ interface DraftCart {
 const loadDraftCart = (): DraftCart => {
   try {
     const raw = sessionStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return { cart: [], discount: 0, orderNote: '' };
+    if (!raw) return { cart: [], discount: 0, orderNote: "" };
     const parsed = JSON.parse(raw) as Partial<DraftCart>;
     return {
       cart: Array.isArray(parsed.cart) ? parsed.cart : [],
-      discount: typeof parsed.discount === 'number' ? parsed.discount : 0,
-      orderNote: typeof parsed.orderNote === 'string' ? parsed.orderNote : '',
+      discount: typeof parsed.discount === "number" ? parsed.discount : 0,
+      orderNote: typeof parsed.orderNote === "string" ? parsed.orderNote : "",
     };
   } catch {
-    return { cart: [], discount: 0, orderNote: '' };
+    return { cart: [], discount: 0, orderNote: "" };
   }
 };
 
@@ -65,39 +79,47 @@ export const PosPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<number>(0);
-  const [search, setSearch] = useState('');
-  const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
-  const [queueNumber, setQueueNumber] = useState<string>('Q001');
-  const [completedReceipt, setCompletedReceipt] = useState<CompletedReceipt | null>(null);
+  const [search, setSearch] = useState("");
+  const [customizingProduct, setCustomizingProduct] = useState<Product | null>(
+    null,
+  );
+  const [queueNumber, setQueueNumber] = useState<string>("Q001");
+  const [completedReceipt, setCompletedReceipt] =
+    useState<CompletedReceipt | null>(null);
   const [lastReceipt, setLastReceipt] = useState<CompletedReceipt | null>(null);
-  const [autoPrint, setAutoPrint] = useState<boolean>(() => localStorage.getItem('pos_auto_print') !== 'false');
+  const [autoPrint, setAutoPrint] = useState<boolean>(
+    () => localStorage.getItem("pos_auto_print") !== "false",
+  );
 
   const [cart, setCart] = useState<CartItem[]>(initialDraft.cart);
   const [discount, setDiscount] = useState<number>(initialDraft.discount);
   const [orderNote, setOrderNote] = useState(initialDraft.orderNote);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [toast, setToast] = useState<string>('');
+  const [toast, setToast] = useState<string>("");
 
   useEffect(() => {
     if (cart.length === 0 && discount === 0 && !orderNote) {
       sessionStorage.removeItem(CART_STORAGE_KEY);
     } else {
-      sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ cart, discount, orderNote }));
+      sessionStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify({ cart, discount, orderNote }),
+      );
     }
   }, [cart, discount, orderNote]);
 
   const fetchNextQueue = () => {
     api
-      .get<{ queueNumber: string }>('/orders/next-queue')
+      .get<{ queueNumber: string }>("/orders/next-queue")
       .then((res) => setQueueNumber(res.data.queueNumber))
       .catch(() => {});
   };
 
   useEffect(() => {
     Promise.all([
-      api.get<Category[]>('/catalog/categories'),
-      api.get<Product[]>('/catalog/products'),
-      api.get<PaymentMethod[]>('/paymentmethods'),
+      api.get<Category[]>("/catalog/categories"),
+      api.get<Product[]>("/catalog/products"),
+      api.get<PaymentMethod[]>("/paymentmethods"),
     ])
       .then(([catRes, prodRes, pmRes]) => {
         setCategories(catRes.data);
@@ -105,7 +127,9 @@ export const PosPage: React.FC = () => {
         setPaymentMethods(pmRes.data);
       })
       .catch(() => {
-        setToast('ไม่สามารถโหลดรายการเมนูได้ กรุณาตรวจสอบว่า Backend ทำงานอยู่');
+        setToast(
+          "ไม่สามารถโหลดรายการเมนูได้ กรุณาตรวจสอบว่า Backend ทำงานอยู่",
+        );
       });
     fetchNextQueue();
   }, []);
@@ -113,7 +137,8 @@ export const PosPage: React.FC = () => {
   const filteredProducts = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return products.filter((p) => {
-      const matchCat = selectedCategory === 0 || p.categoryId === selectedCategory;
+      const matchCat =
+        selectedCategory === 0 || p.categoryId === selectedCategory;
       const matchSearch =
         !keyword ||
         p.name.toLowerCase().includes(keyword) ||
@@ -123,20 +148,26 @@ export const PosPage: React.FC = () => {
     });
   }, [products, selectedCategory, search]);
 
-  const subtotal = useMemo(() => cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0), [cart]);
-  const totalAmount = useMemo(() => Math.max(0, subtotal - (discount || 0)), [subtotal, discount]);
+  const subtotal = useMemo(
+    () => cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0),
+    [cart],
+  );
+  const totalAmount = useMemo(
+    () => Math.max(0, subtotal - (discount || 0)),
+    [subtotal, discount],
+  );
 
   // Sync live cart to Customer Counter Monitor
   const syncCartToMonitor = (nextCart: CartItem[], nextDiscount = discount) => {
     const nextSub = nextCart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
     const nextTotal = Math.max(0, nextSub - (nextDiscount || 0));
     if (nextCart.length === 0) {
-      api.post('/customerdisplay/reset').catch(() => {});
+      api.post("/customerdisplay/reset").catch(() => {});
       return;
     }
     api
-      .post('/customerdisplay/push', {
-        mode: 'cart',
+      .post("/customerdisplay/push", {
+        mode: "cart",
         queueNumber,
         items: nextCart.map((c) => ({
           productName: c.productName,
@@ -157,11 +188,17 @@ export const PosPage: React.FC = () => {
       .catch(() => {});
   };
 
-  const availableAddons = useMemo(() => products.filter(isAddonProduct), [products]);
+  const availableAddons = useMemo(
+    () => products.filter(isAddonProduct),
+    [products],
+  );
 
   const addToCartWithOptions = (product: Product, opts: DrinkCustomization) => {
-    const addonNote = opts.addons.length > 0 ? `+ ${opts.addons.map((a) => a.name).join(', ')}` : '';
-    const combinedNote = [addonNote, opts.note].filter(Boolean).join(' • ');
+    const addonNote =
+      opts.addons.length > 0
+        ? `+ ${opts.addons.map((a) => a.name).join(", ")}`
+        : "";
+    const combinedNote = [addonNote, opts.note].filter(Boolean).join(" • ");
     const effectiveUnitPrice = product.price + (opts.extraPrice || 0);
     const key = `${product.id}|${effectiveUnitPrice}|${opts.sweetLevel}|${opts.iceLevel}|${combinedNote}`;
 
@@ -169,7 +206,10 @@ export const PosPage: React.FC = () => {
       let next = [...prev];
       const idx = next.findIndex((i) => i.key === key);
       if (idx >= 0) {
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + opts.quantity };
+        next[idx] = {
+          ...next[idx],
+          quantity: next[idx].quantity + opts.quantity,
+        };
       } else {
         next.push({
           key,
@@ -189,7 +229,10 @@ export const PosPage: React.FC = () => {
         const addonKey = `addon|${addon.id}|for|${product.id}`;
         const aIdx = next.findIndex((i) => i.key === addonKey);
         if (aIdx >= 0) {
-          next[aIdx] = { ...next[aIdx], quantity: next[aIdx].quantity + opts.quantity };
+          next[aIdx] = {
+            ...next[aIdx],
+            quantity: next[aIdx].quantity + opts.quantity,
+          };
         } else {
           next.push({
             key: addonKey,
@@ -198,8 +241,8 @@ export const PosPage: React.FC = () => {
             unitPrice: addon.price,
             extraPrice: 0,
             quantity: opts.quantity,
-            sweetLevel: '',
-            iceLevel: '',
+            sweetLevel: "",
+            iceLevel: "",
             note: `สำหรับ ${product.name}`,
           });
         }
@@ -211,9 +254,17 @@ export const PosPage: React.FC = () => {
   };
 
   const handleProductClick = (product: Product) => {
-    const hasCustomOptions = parseProductOptions(product.optionsJson).length > 0;
+    const hasCustomOptions =
+      parseProductOptions(product.optionsJson).length > 0;
     if (!hasCustomOptions && isBakeryOrFood(product)) {
-      addToCartWithOptions(product, { quantity: 1, sweetLevel: '', iceLevel: '', note: '', extraPrice: 0, addons: [] });
+      addToCartWithOptions(product, {
+        quantity: 1,
+        sweetLevel: "",
+        iceLevel: "",
+        note: "",
+        extraPrice: 0,
+        addons: [],
+      });
     } else {
       setCustomizingProduct(product);
     }
@@ -222,7 +273,11 @@ export const PosPage: React.FC = () => {
   const updateQty = (key: string, delta: number) => {
     setCart((prev) => {
       const next = prev
-        .map((item) => (item.key === key ? { ...item, quantity: item.quantity + delta } : item))
+        .map((item) =>
+          item.key === key
+            ? { ...item, quantity: item.quantity + delta }
+            : item,
+        )
         .filter((item) => item.quantity > 0);
       syncCartToMonitor(next);
       return next;
@@ -232,27 +287,29 @@ export const PosPage: React.FC = () => {
   const clearCart = () => {
     setCart([]);
     setDiscount(0);
-    setOrderNote('');
-    api.post('/customerdisplay/reset').catch(() => {});
+    setOrderNote("");
+    api.post("/customerdisplay/reset").catch(() => {});
   };
 
   const handleCheckoutDone = (receipt: CompletedReceipt) => {
     setCheckoutOpen(false);
     setCart([]);
     setDiscount(0);
-    setOrderNote('');
+    setOrderNote("");
     setLastReceipt(receipt);
     fetchNextQueue();
     setToast(
       `ชำระเงินสำเร็จ! คิว ${receipt.queueNumber} (${receipt.orderNumber})` +
-        (receipt.totalChange > 0 ? ` • เงินทอน ${formatBaht(receipt.totalChange)}` : '')
+        (receipt.totalChange > 0
+          ? ` • เงินทอน ${formatBaht(receipt.totalChange)}`
+          : ""),
     );
 
     if (autoPrint) {
       printReceiptAuto(receipt);
       // Automatically reset customer display to welcome screen after 5 seconds
       setTimeout(() => {
-        api.post('/customerdisplay/reset').catch(() => {});
+        api.post("/customerdisplay/reset").catch(() => {});
       }, 5000);
     } else {
       setCompletedReceipt(receipt);
@@ -260,21 +317,37 @@ export const PosPage: React.FC = () => {
   };
 
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.7fr 1fr' }, gap: 1 }}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", lg: "1.7fr 1fr" },
+        gap: 1,
+      }}
+    >
       {/* Left: Menu Selection */}
       <Paper sx={{ p: 1 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={0.5} sx={{ alignItems: "center",  mb: 0.5 }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={0.5}
+          sx={{ alignItems: "center", mb: 0.5 }}
+        >
           <TextField
             placeholder="ค้นหาเมนูเครื่องดื่ม / เบเกอรี่..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            sx={{ flexGrow: 1, width: { xs: '100%', sm: 'auto' } }}
+            sx={{ flexGrow: 1, width: { xs: "100%", sm: "auto" } }}
           />
           <Button
             variant="outlined"
             color="secondary"
             startIcon={<TvIcon />}
-            onClick={() => window.open('/customer-display', 'CustomerDisplayWindow', 'width=1024,height=768')}
+            onClick={() =>
+              window.open(
+                "/customer-display",
+                "CustomerDisplayWindow",
+                "width=1024,height=768",
+              )
+            }
           >
             เปิดจอฝั่งลูกค้า
           </Button>
@@ -289,31 +362,55 @@ export const PosPage: React.FC = () => {
         >
           <Tab label="ทั้งหมด" value={0} sx={{ minHeight: 34, py: 0.5 }} />
           {categories.map((c) => (
-            <Tab key={c.id} label={c.name} value={c.id} sx={{ minHeight: 34, py: 0.5 }} />
+            <Tab
+              key={c.id}
+              label={c.name}
+              value={c.id}
+              sx={{ minHeight: 34, py: 0.5 }}
+            />
           ))}
         </Tabs>
 
         {/* Product Grid */}
         <Box
           sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
             gap: 0.75,
-            maxHeight: 'calc(100vh - 185px)',
-            overflowY: 'auto',
+            maxHeight: "calc(100vh - 185px)",
+            overflowY: "auto",
           }}
         >
           {filteredProducts.map((p) => (
-            <Card key={p.id} variant="outlined" sx={{ '&:hover': { borderColor: 'primary.main', boxShadow: 1 } }}>
-              <CardActionArea onClick={() => handleProductClick(p)} sx={{ height: '100%' }}>
+            <Card
+              key={p.id}
+              variant="outlined"
+              sx={{ "&:hover": { borderColor: "primary.main", boxShadow: 1 } }}
+            >
+              <CardActionArea
+                onClick={() => handleProductClick(p)}
+                sx={{ height: "100%" }}
+              >
                 <CardContent sx={{ p: 1 }}>
-                  <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    noWrap
+                    sx={{ display: "block" }}
+                  >
                     {p.categoryName}
                   </Typography>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700,  minHeight: 38, lineHeight: 1.25 }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 700, minHeight: 38, lineHeight: 1.25 }}
+                  >
                     {p.name}
                   </Typography>
-                  <Typography variant="subtitle1" color="primary" sx={{ fontWeight: 700,  mt: 0.5 }}>
+                  <Typography
+                    variant="subtitle1"
+                    color="primary"
+                    sx={{ fontWeight: 700, mt: 0.5 }}
+                  >
                     {formatBaht(p.price)}
                   </Typography>
                 </CardContent>
@@ -324,53 +421,123 @@ export const PosPage: React.FC = () => {
       </Paper>
 
       {/* Right: Cart & Checkout */}
-      <Paper sx={{ p: 1, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 80px)' }}>
-        <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between",  mb: 0.5 }}>
-          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+      <Paper
+        sx={{
+          p: 1,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: "calc(100vh - 80px)",
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between",
+            mb: 0.5,
+          }}
+        >
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              รายการสั่งซื้อ ({cart.reduce((s, c) => s + c.quantity, 0)} แก้ว/ชิ้น)
+              รายการสั่งซื้อ ({cart.reduce((s, c) => s + c.quantity, 0)}{" "}
+              แก้ว/ชิ้น)
             </Typography>
-            <Chip label={`คิว ${queueNumber}`} color="secondary" sx={{ fontWeight: 700 }} />
+            <Chip
+              label={`คิว ${queueNumber}`}
+              color="secondary"
+              sx={{ fontWeight: 700 }}
+            />
           </Stack>
-          <Button color="inherit" startIcon={<RestartAltIcon />} onClick={clearCart} disabled={cart.length === 0}>
+          <Button
+            color="inherit"
+            startIcon={<RestartAltIcon />}
+            onClick={clearCart}
+            disabled={cart.length === 0}
+          >
             ล้างรายการ
           </Button>
         </Stack>
         <Divider sx={{ mb: 0.5 }} />
 
-        <Box sx={{ flexGrow: 1, overflowY: 'auto', maxHeight: 'calc(100vh - 340px)' }}>
+        <Box
+          sx={{
+            flexGrow: 1,
+            overflowY: "auto",
+            maxHeight: "calc(100vh - 340px)",
+          }}
+        >
           {cart.length === 0 ? (
-            <Box sx={{ py: 6, textAlign: 'center', color: 'text.secondary' }}>
+            <Box sx={{ py: 6, textAlign: "center", color: "text.secondary" }}>
               <Typography variant="body2">ยังไม่มีรายการในตะกร้า</Typography>
-              <Typography variant="caption">คลิกเลือกเมนูทางด้านซ้ายเพื่อเพิ่มรายการ</Typography>
+              <Typography variant="caption">
+                คลิกเลือกเมนูทางด้านซ้ายเพื่อเพิ่มรายการ
+              </Typography>
             </Box>
           ) : (
             <Stack spacing={0.5}>
               {cart.map((item) => (
                 <Paper key={item.key} variant="outlined" sx={{ p: 0.75 }}>
-                  <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+                  <Stack
+                    direction="row"
+                    sx={{
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
                     <Box sx={{ minWidth: 0, pr: 0.5 }}>
-                      <Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>
+                      <Typography
+                        variant="body2"
+                        noWrap
+                        sx={{ fontWeight: 700 }}
+                      >
                         {item.productName}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {[item.sweetLevel, item.iceLevel, item.note, formatBaht(item.unitPrice)].filter(Boolean).join(' • ')}
+                        {[
+                          item.sweetLevel,
+                          item.iceLevel,
+                          item.note,
+                          formatBaht(item.unitPrice),
+                        ]
+                          .filter(Boolean)
+                          .join(" • ")}
                       </Typography>
                     </Box>
-                    <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
+                    <Stack
+                      direction="row"
+                      spacing={0.25}
+                      sx={{ alignItems: "center" }}
+                    >
                       <IconButton onClick={() => updateQty(item.key, -1)}>
                         <RemoveIcon fontSize="small" />
                       </IconButton>
-                      <Typography variant="body2" sx={{ fontWeight: 700,  minWidth: 22, textAlign: 'center' }}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 700,
+                          minWidth: 22,
+                          textAlign: "center",
+                        }}
+                      >
                         {item.quantity}
                       </Typography>
                       <IconButton onClick={() => updateQty(item.key, 1)}>
                         <AddIcon fontSize="small" />
                       </IconButton>
-                      <Typography variant="body2" sx={{ fontWeight: 700,  minWidth: 68, textAlign: 'right' }}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 700,
+                          minWidth: 68,
+                          textAlign: "right",
+                        }}
+                      >
                         {formatBaht(item.unitPrice * item.quantity)}
                       </Typography>
-                      <IconButton color="error" onClick={() => updateQty(item.key, -item.quantity)}>
+                      <IconButton
+                        color="error"
+                        onClick={() => updateQty(item.key, -item.quantity)}
+                      >
                         <DeleteOutlineIcon fontSize="small" />
                       </IconButton>
                     </Stack>
@@ -384,7 +551,9 @@ export const PosPage: React.FC = () => {
         <Divider sx={{ my: 1 }} />
 
         <Stack spacing={0.75}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5 }}>
+          <Box
+            sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0.5 }}
+          >
             <TextField
               label="ส่วนลด (บาท)"
               type="number"
@@ -419,7 +588,10 @@ export const PosPage: React.FC = () => {
               </Typography>
             </Stack>
           )}
-          <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+          <Stack
+            direction="row"
+            sx={{ alignItems: "center", justifyContent: "space-between" }}
+          >
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
               ยอดสุทธิ
             </Typography>
@@ -428,7 +600,10 @@ export const PosPage: React.FC = () => {
             </Typography>
           </Stack>
 
-          <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+          <Stack
+            direction="row"
+            sx={{ alignItems: "center", justifyContent: "space-between" }}
+          >
             <FormControlLabel
               control={
                 <Switch
@@ -436,11 +611,18 @@ export const PosPage: React.FC = () => {
                   checked={autoPrint}
                   onChange={(e) => {
                     setAutoPrint(e.target.checked);
-                    localStorage.setItem('pos_auto_print', String(e.target.checked));
+                    localStorage.setItem(
+                      "pos_auto_print",
+                      String(e.target.checked),
+                    );
                   }}
                 />
               }
-              label={<Typography variant="caption">พิมพ์ใบเสร็จอัตโนมัติ (Auto Print)</Typography>}
+              label={
+                <Typography variant="caption">
+                  พิมพ์ใบเสร็จอัตโนมัติ (Auto Print)
+                </Typography>
+              }
             />
             {lastReceipt && (
               <Button
@@ -462,7 +644,7 @@ export const PosPage: React.FC = () => {
             startIcon={<PaymentIcon />}
             disabled={cart.length === 0}
             onClick={() => setCheckoutOpen(true)}
-            sx={{ py: 1, fontSize: '1rem' }}
+            sx={{ py: 1, fontSize: "1rem" }}
           >
             ชำระเงิน / แสดง QR ฝั่งลูกค้า
           </Button>
@@ -499,12 +681,16 @@ export const PosPage: React.FC = () => {
         receipt={completedReceipt}
         onClose={() => {
           setCompletedReceipt(null);
-          api.post('/customerdisplay/reset').catch(() => {});
+          api.post("/customerdisplay/reset").catch(() => {});
         }}
       />
 
-      <Snackbar open={!!toast} autoHideDuration={4000} onClose={() => setToast('')}>
-        <Alert severity="success" variant="filled" onClose={() => setToast('')}>
+      <Snackbar
+        open={!!toast}
+        autoHideDuration={4000}
+        onClose={() => setToast("")}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToast("")}>
           {toast}
         </Alert>
       </Snackbar>

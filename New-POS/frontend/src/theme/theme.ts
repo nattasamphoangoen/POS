@@ -1,24 +1,24 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme } from "@mui/material/styles";
 
 export const coffeeTheme = createTheme({
   palette: {
-    mode: 'light',
+    mode: "light",
     primary: {
-      main: '#4E342E',
-      light: '#7B5E57',
-      dark: '#260E04',
+      main: "#4E342E",
+      light: "#7B5E57",
+      dark: "#260E04",
     },
     secondary: {
-      main: '#C67C4E',
-      light: '#FAAB7B',
-      dark: '#924F24',
+      main: "#C67C4E",
+      light: "#FAAB7B",
+      dark: "#924F24",
     },
     background: {
-      default: '#F7F4F0',
-      paper: '#FFFFFF',
+      default: "#F7F4F0",
+      paper: "#FFFFFF",
     },
     success: {
-      main: '#2E7D32',
+      main: "#2E7D32",
     },
   },
   typography: {
@@ -34,38 +34,38 @@ export const coffeeTheme = createTheme({
   components: {
     MuiButton: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
       styleOverrides: {
         root: {
-          textTransform: 'none',
+          textTransform: "none",
           fontWeight: 600,
         },
       },
     },
     MuiTextField: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
     },
     MuiSelect: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
     },
     MuiFormControl: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
     },
     MuiTable: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
     },
     MuiChip: {
       defaultProps: {
-        size: 'small',
+        size: "small",
       },
     },
   },

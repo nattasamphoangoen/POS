@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -20,15 +20,19 @@ import {
   TableRow,
   TextField,
   Typography,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CategoryIcon from '@mui/icons-material/Category';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteOutlineIcon from '@mui/icons-material/Delete';
-import { api, formatTHB } from '../../services/api';
-import type { Category, Product, ProductOptionGroup } from '../../types/pos.types';
-import { ProductOptionsEditor } from './ProductOptionsEditor';
-import { CategoryManagerDialog } from './CategoryManagerDialog';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import CategoryIcon from "@mui/icons-material/Category";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteOutlineIcon from "@mui/icons-material/Delete";
+import { api, formatTHB } from "../../services/api";
+import type {
+  Category,
+  Product,
+  ProductOptionGroup,
+} from "../../types/pos.types";
+import { ProductOptionsEditor } from "./ProductOptionsEditor";
+import { CategoryManagerDialog } from "./CategoryManagerDialog";
 
 function parseOptionGroups(json?: string | null): ProductOptionGroup[] {
   if (!json) return [];
@@ -48,17 +52,17 @@ export const ProductsPage: React.FC = () => {
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState({
     categoryId: 0,
-    name: '',
-    description: '',
-    price: '',
+    name: "",
+    description: "",
+    price: "",
     isAvailable: true,
   });
   const [optionGroups, setOptionGroups] = useState<ProductOptionGroup[]>([]);
 
   const loadData = async () => {
     const [catRes, prodRes] = await Promise.all([
-      api.get<Category[]>('/catalog/categories'),
-      api.get<Product[]>('/catalog/products?includeUnavailable=true'),
+      api.get<Category[]>("/catalog/categories"),
+      api.get<Product[]>("/catalog/products?includeUnavailable=true"),
     ]);
     setCategories(catRes.data);
     setProducts(prodRes.data);
@@ -70,7 +74,13 @@ export const ProductsPage: React.FC = () => {
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ categoryId: categories[0]?.id || 0, name: '', description: '', price: '65', isAvailable: true });
+    setForm({
+      categoryId: categories[0]?.id || 0,
+      name: "",
+      description: "",
+      price: "65",
+      isAvailable: true,
+    });
     setOptionGroups([]);
     setOpen(true);
   };
@@ -80,7 +90,7 @@ export const ProductsPage: React.FC = () => {
     setForm({
       categoryId: p.categoryId,
       name: p.name,
-      description: p.description || '',
+      description: p.description || "",
       price: String(p.price),
       isAvailable: p.isAvailable,
     });
@@ -93,14 +103,20 @@ export const ProductsPage: React.FC = () => {
       .map((g) => ({
         ...g,
         name: g.name.trim(),
-        disabledWhen: g.disabledWhen && g.disabledWhen.length > 0 ? g.disabledWhen : undefined,
+        disabledWhen:
+          g.disabledWhen && g.disabledWhen.length > 0
+            ? g.disabledWhen
+            : undefined,
         choices: g.choices
           .filter((c) => c.label.trim().length > 0)
           .map((c) => ({
             label: c.label.trim(),
             priceDelta: Math.max(0, Number(c.priceDelta) || 0),
             isDefault: c.isDefault ? true : undefined,
-            disabledWhen: c.disabledWhen && c.disabledWhen.length > 0 ? c.disabledWhen : undefined,
+            disabledWhen:
+              c.disabledWhen && c.disabledWhen.length > 0
+                ? c.disabledWhen
+                : undefined,
           })),
       }))
       .filter((g) => g.name.length > 0 && g.choices.length > 0);
@@ -110,13 +126,14 @@ export const ProductsPage: React.FC = () => {
       name: form.name,
       description: form.description || null,
       price: Number(form.price) || 0,
-      optionsJson: cleanedGroups.length > 0 ? JSON.stringify(cleanedGroups) : null,
+      optionsJson:
+        cleanedGroups.length > 0 ? JSON.stringify(cleanedGroups) : null,
       isAvailable: form.isAvailable,
     };
     if (editing) {
       await api.put(`/catalog/products/${editing.id}`, payload);
     } else {
-      await api.post('/catalog/products', payload);
+      await api.post("/catalog/products", payload);
     }
     setOpen(false);
     await loadData();
@@ -129,22 +146,39 @@ export const ProductsPage: React.FC = () => {
 
   return (
     <Stack spacing={1}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 0.5,
+        }}
+      >
         <Typography variant="h6" color="primary">
           จัดการเมนูสินค้า & ตัวเลือกประจำเมนู
         </Typography>
         <Stack direction="row" spacing={0.5}>
-          <Button variant="outlined" color="secondary" startIcon={<CategoryIcon />} onClick={() => setCatManagerOpen(true)}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            startIcon={<CategoryIcon />}
+            onClick={() => setCatManagerOpen(true)}
+          >
             จัดการหมวดหมู่
           </Button>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={openCreate}
+          >
             เพิ่มเมนูใหม่
           </Button>
         </Stack>
       </Box>
 
       <Paper sx={{ p: 1 }}>
-        <Box sx={{ overflowX: 'auto' }}>
+        <Box sx={{ overflowX: "auto" }}>
           <Table>
             <TableHead>
               <TableRow>
@@ -165,7 +199,9 @@ export const ProductsPage: React.FC = () => {
                     <TableCell>{p.categoryName}</TableCell>
                     <TableCell>
                       {groups.length > 0 ? (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        <Box
+                          sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}
+                        >
                           {groups.map((g, idx) => (
                             <Chip
                               key={idx}
@@ -183,13 +219,20 @@ export const ProductsPage: React.FC = () => {
                     </TableCell>
                     <TableCell align="right">฿{formatTHB(p.price)}</TableCell>
                     <TableCell>
-                      <Chip label={p.isAvailable ? 'พร้อมขาย' : 'ปิดชั่วคราว'} color={p.isAvailable ? 'success' : 'default'} />
+                      <Chip
+                        label={p.isAvailable ? "พร้อมขาย" : "ปิดชั่วคราว"}
+                        color={p.isAvailable ? "success" : "default"}
+                      />
                     </TableCell>
                     <TableCell align="right">
                       <IconButton size="small" onClick={() => openEdit(p)}>
                         <EditIcon fontSize="small" />
                       </IconButton>
-                      <IconButton size="small" color="error" onClick={() => handleDelete(p.id)}>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => handleDelete(p.id)}
+                      >
                         <DeleteOutlineIcon fontSize="small" />
                       </IconButton>
                     </TableCell>
@@ -201,16 +244,31 @@ export const ProductsPage: React.FC = () => {
         </Box>
       </Paper>
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ py: 1 }}>{editing ? 'แก้ไขเมนูสินค้า' : 'เพิ่มเมนูสินค้าใหม่'}</DialogTitle>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ py: 1 }}>
+          {editing ? "แก้ไขเมนูสินค้า" : "เพิ่มเมนูสินค้าใหม่"}
+        </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={1} sx={{ mt: 0.5 }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1.2fr 1fr' }, gap: 1 }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "1.2fr 1fr" },
+                gap: 1,
+              }}
+            >
               <TextField
                 select
                 label="หมวดหมู่"
                 value={form.categoryId}
-                onChange={(e) => setForm({ ...form, categoryId: Number(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, categoryId: Number(e.target.value) })
+                }
                 fullWidth
               >
                 {categories.map((c) => (
@@ -227,15 +285,38 @@ export const ProductsPage: React.FC = () => {
                 fullWidth
               />
             </Box>
-            <TextField label="ชื่อสินค้า" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} fullWidth />
-            <TextField label="รายละเอียด" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} fullWidth />
-            <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+            <TextField
+              label="ชื่อสินค้า"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              fullWidth
+            />
+            <TextField
+              label="รายละเอียด"
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+              fullWidth
+            />
+            <Stack
+              direction="row"
+              sx={{ alignItems: "center", justifyContent: "space-between" }}
+            >
               <Typography variant="body2">เปิดขาย</Typography>
-              <Switch checked={form.isAvailable} onChange={(e) => setForm({ ...form, isAvailable: e.target.checked })} />
+              <Switch
+                checked={form.isAvailable}
+                onChange={(e) =>
+                  setForm({ ...form, isAvailable: e.target.checked })
+                }
+              />
             </Stack>
 
             <Divider sx={{ my: 0.5 }} />
-            <ProductOptionsEditor groups={optionGroups} onChange={setOptionGroups} />
+            <ProductOptionsEditor
+              groups={optionGroups}
+              onChange={setOptionGroups}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>

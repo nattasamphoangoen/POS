@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -17,14 +17,14 @@ import {
   TableRow,
   TextField,
   Typography,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
-import { api } from '../../services/api';
-import type { Category } from '../../types/pos.types';
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
+import { api } from "../../services/api";
+import type { Category } from "../../types/pos.types";
 
 interface CategoryManagerDialogProps {
   open: boolean;
@@ -32,24 +32,30 @@ interface CategoryManagerDialogProps {
   onChanged: () => void;
 }
 
-export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ open, onClose, onChanged }) => {
+export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({
+  open,
+  onClose,
+  onChanged,
+}) => {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [newName, setNewName] = useState('');
-  const [newOrder, setNewOrder] = useState('5');
+  const [newName, setNewName] = useState("");
+  const [newOrder, setNewOrder] = useState("5");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editOrder, setEditOrder] = useState('1');
-  const [info, setInfo] = useState('');
+  const [editName, setEditName] = useState("");
+  const [editOrder, setEditOrder] = useState("1");
+  const [info, setInfo] = useState("");
 
   const loadCategories = async () => {
-    const res = await api.get<Category[]>('/catalog/categories?includeInactive=true');
+    const res = await api.get<Category[]>(
+      "/catalog/categories?includeInactive=true",
+    );
     setCategories(res.data);
     setNewOrder(String(res.data.length + 1));
   };
 
   useEffect(() => {
     if (open) {
-      setInfo('');
+      setInfo("");
       setEditingId(null);
       loadCategories();
     }
@@ -58,13 +64,13 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    await api.post('/catalog/categories', {
+    await api.post("/catalog/categories", {
       name: newName.trim(),
       displayOrder: Number(newOrder) || categories.length + 1,
       isActive: true,
     });
-    setNewName('');
-    setInfo('เพิ่มหมวดหมู่เรียบร้อยแล้ว');
+    setNewName("");
+    setInfo("เพิ่มหมวดหมู่เรียบร้อยแล้ว");
     await loadCategories();
     onChanged();
   };
@@ -83,7 +89,7 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
       isActive: c.isActive,
     });
     setEditingId(null);
-    setInfo('บันทึกการแก้ไขหมวดหมู่แล้ว');
+    setInfo("บันทึกการแก้ไขหมวดหมู่แล้ว");
     await loadCategories();
     onChanged();
   };
@@ -100,7 +106,7 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
 
   const handleDelete = async (id: number) => {
     const res = await api.delete(`/catalog/categories/${id}`);
-    setInfo(res.data?.message || 'ลบหมวดหมู่แล้ว');
+    setInfo(res.data?.message || "ลบหมวดหมู่แล้ว");
     await loadCategories();
     onChanged();
   };
@@ -111,13 +117,19 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
       <DialogContent dividers>
         <Stack spacing={1.25}>
           {info && (
-            <Alert severity="info" onClose={() => setInfo('')}>
+            <Alert severity="info" onClose={() => setInfo("")}>
               {info}
             </Alert>
           )}
 
           {/* Add new category form */}
-          <Stack component="form" onSubmit={handleAdd} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+          <Stack
+            component="form"
+            onSubmit={handleAdd}
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: "center" }}
+          >
             <TextField
               label="ชื่อหมวดหมู่ใหม่ (เช่น กาแฟพิเศษ, ชาผลไม้, อาหารจานเดียว)"
               value={newName}
@@ -159,7 +171,11 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
                   <TableRow key={c.id}>
                     <TableCell>
                       {isEditing ? (
-                        <TextField value={editName} onChange={(e) => setEditName(e.target.value)} fullWidth />
+                        <TextField
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          fullWidth
+                        />
                       ) : (
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {c.name}
@@ -179,18 +195,36 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
                       )}
                     </TableCell>
                     <TableCell align="center">
-                      <Stack direction="row" spacing={0.25} sx={{ alignItems: 'center', justifyContent: 'center' }}>
-                        <Switch size="small" checked={c.isActive} onChange={() => toggleActive(c)} />
-                        <Chip label={c.isActive ? 'เปิด' : 'ปิด'} color={c.isActive ? 'success' : 'default'} />
+                      <Stack
+                        direction="row"
+                        spacing={0.25}
+                        sx={{ alignItems: "center", justifyContent: "center" }}
+                      >
+                        <Switch
+                          size="small"
+                          checked={c.isActive}
+                          onChange={() => toggleActive(c)}
+                        />
+                        <Chip
+                          label={c.isActive ? "เปิด" : "ปิด"}
+                          color={c.isActive ? "success" : "default"}
+                        />
                       </Stack>
                     </TableCell>
                     <TableCell align="right">
                       {isEditing ? (
                         <>
-                          <IconButton size="small" color="success" onClick={() => saveEdit(c)}>
+                          <IconButton
+                            size="small"
+                            color="success"
+                            onClick={() => saveEdit(c)}
+                          >
                             <CheckIcon fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" onClick={() => setEditingId(null)}>
+                          <IconButton
+                            size="small"
+                            onClick={() => setEditingId(null)}
+                          >
                             <CloseIcon fontSize="small" />
                           </IconButton>
                         </>
@@ -199,7 +233,11 @@ export const CategoryManagerDialog: React.FC<CategoryManagerDialogProps> = ({ op
                           <IconButton size="small" onClick={() => startEdit(c)}>
                             <EditIcon fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" color="error" onClick={() => handleDelete(c.id)}>
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => handleDelete(c.id)}
+                          >
                             <DeleteIcon fontSize="small" />
                           </IconButton>
                         </>

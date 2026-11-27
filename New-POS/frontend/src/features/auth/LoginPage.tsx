@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Alert,
   Box,
@@ -9,33 +9,35 @@ import {
   Stack,
   TextField,
   Typography,
-} from '@mui/material';
-import CoffeeIcon from '@mui/icons-material/Coffee';
-import TvIcon from '@mui/icons-material/Tv';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+} from "@mui/material";
+import CoffeeIcon from "@mui/icons-material/Coffee";
+import TvIcon from "@mui/icons-material/Tv";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setSubmitting(true);
     try {
       const loggedIn = await login(username, password);
-      if (loggedIn.role === 'user') {
-        navigate('/customer-display');
+      if (loggedIn.role === "user") {
+        navigate("/customer-display");
       } else {
-        navigate('/pos');
+        navigate("/pos");
       }
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'เข้าสู่ระบบไม่สำเร็จ';
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "เข้าสู่ระบบไม่สำเร็จ";
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -45,27 +47,27 @@ export const LoginPage: React.FC = () => {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        bgcolor: "background.default",
         p: 1,
       }}
     >
-      <Card sx={{ maxWidth: 400, width: '100%' }} elevation={3}>
+      <Card sx={{ maxWidth: 400, width: "100%" }} elevation={3}>
         <CardContent sx={{ p: 2 }}>
-          <Stack spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
+          <Stack spacing={1} sx={{ alignItems: "center", mb: 1.5 }}>
             <Box
               sx={{
                 width: 48,
                 height: 48,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                borderRadius: "50%",
+                bgcolor: "primary.main",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
               <CoffeeIcon />
@@ -73,7 +75,11 @@ export const LoginPage: React.FC = () => {
             <Typography variant="h6" color="primary">
               coT Coffee POS System
             </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ textAlign: "center" }}
+            >
               เข้าสู่ระบบสำหรับพนักงาน ผู้จัดการ และเจ้าของร้าน
             </Typography>
           </Stack>
@@ -103,8 +109,14 @@ export const LoginPage: React.FC = () => {
                 fullWidth
                 required
               />
-              <Button type="submit" variant="contained" fullWidth disabled={submitting} sx={{ py: 0.75 }}>
-                {submitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+              <Button
+                type="submit"
+                variant="contained"
+                fullWidth
+                disabled={submitting}
+                sx={{ py: 0.75 }}
+              >
+                {submitting ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
               </Button>
             </Stack>
           </Box>
@@ -115,7 +127,7 @@ export const LoginPage: React.FC = () => {
             color="secondary"
             fullWidth
             startIcon={<TvIcon />}
-            onClick={() => window.open('/customer-display', '_blank')}
+            onClick={() => window.open("/customer-display", "_blank")}
           >
             เปิดหน้าจอฝั่งลูกค้าหน้าเคาน์เตอร์ (ไม่ต้อง Login)
           </Button>
