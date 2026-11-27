@@ -316,7 +316,7 @@ export const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
                   variant={
                     selectedMethod?.id === m.id ? "contained" : "outlined"
                   }
-                  color={m.type === "promptpay" ? "secondary" : "primary"}
+                  color="primary"
                   onClick={() => setSelectedMethod(m)}
                   startIcon={
                     m.type === "promptpay" ? (
