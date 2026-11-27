@@ -21,3 +21,12 @@ npm run seed # ใส่เมนูตัวอย่าง 15 รายกา�
 npm run dev # รัน server + client พร้อมกัน
 # ถ้าใช้ MongoDB Atlas แทน Docker แค่แก้ MONGODB_URI ใน server/.env
 ```
+
+
+##### New - POS | is new system --> all system 
+```bash
+cd New-POS
+cd frontent
+pnpm start 
+
+```
