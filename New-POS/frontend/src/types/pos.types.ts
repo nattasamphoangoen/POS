@@ -123,6 +123,7 @@ export interface ReportOverview {
   isOwner: boolean;
   todayRevenue: number;
   todayOrders: number;
+  todayVsLastWeekPercent: number;
   monthRevenue: number;
   monthOrders: number;
   yearRevenue: number;
@@ -131,6 +132,19 @@ export interface ReportOverview {
   totalOrders: number;
   totalItemsSold: number;
   averageOrderValue: number;
+  periodStart: string;
+  periodEnd: string;
+  periodRevenue: number;
+  periodOrders: number;
+  periodItemsSold: number;
+  periodAverageOrderValue: number;
+  periodDiscount: number;
+  previousPeriodRevenue: number;
+  revenueChangePercent: number;
+  previousPeriodOrders: number;
+  ordersChangePercent: number;
+  cancelledOrdersCount: number;
+  cancelledAmount: number;
 }
 
 export interface PaymentSummaryRow {
@@ -143,15 +157,21 @@ export interface PaymentSummaryRow {
 export interface ProductSoldRow {
   productId: number;
   productName: string;
+  categoryName?: string;
   quantitySold: number;
+  orderCount: number;
   totalRevenue: number;
+  topOptions: string[];
 }
 
 export interface RevenuePeriodRow {
   period: string;
   label: string;
+  hour?: number;
   orderCount: number;
   revenue: number;
+  previousRevenue?: number;
+  previousOrderCount?: number;
 }
 
 export interface OrderRecord {
