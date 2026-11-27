@@ -90,10 +90,15 @@ export const ProductsPage: React.FC = () => {
       .map((g) => ({
         ...g,
         name: g.name.trim(),
-        choices: g.choices.filter((c) => c.label.trim().length > 0).map((c) => ({
-          label: c.label.trim(),
-          priceDelta: Math.max(0, Number(c.priceDelta) || 0),
-        })),
+        disabledWhen: g.disabledWhen && g.disabledWhen.length > 0 ? g.disabledWhen : undefined,
+        choices: g.choices
+          .filter((c) => c.label.trim().length > 0)
+          .map((c) => ({
+            label: c.label.trim(),
+            priceDelta: Math.max(0, Number(c.priceDelta) || 0),
+            isDefault: c.isDefault ? true : undefined,
+            disabledWhen: c.disabledWhen && c.disabledWhen.length > 0 ? c.disabledWhen : undefined,
+          })),
       }))
       .filter((g) => g.name.length > 0 && g.choices.length > 0);
 

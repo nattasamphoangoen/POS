@@ -20,6 +20,9 @@ export interface Category {
 export interface ProductOptionChoice {
   label: string;
   priceDelta: number;
+  isDefault?: boolean;
+  /** List of "GroupName::ChoiceLabel" keys that disable this choice when selected */
+  disabledWhen?: string[];
 }
 
 export interface ProductOptionGroup {
@@ -27,6 +30,8 @@ export interface ProductOptionGroup {
   multiSelect: boolean;
   required: boolean;
   choices: ProductOptionChoice[];
+  /** List of "GroupName::ChoiceLabel" keys that hide/disable this entire group when selected */
+  disabledWhen?: string[];
 }
 
 export interface Product {

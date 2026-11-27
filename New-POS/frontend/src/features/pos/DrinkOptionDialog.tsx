@@ -47,6 +47,63 @@ export function parseProductOptions(optionsJson?: string | null): ProductOptionG
   }
 }
 
+function getActiveSelectionKeys(groups: ProductOptionGroup[], map: Record<number, string[]>): Set<string> {
+  const keys = new Set<string>();
+  groups.forEach((g, idx) => {
+    const picked = map[idx] || [];
+    picked.forEach((label) => keys.add(`${g.name}::${label}`));
+  });
+  return keys;
+}
+
+function isBlockedByRules(disabledWhen: string[] | undefined, activeKeys: Set<string>): boolean {
+  if (!disabledWhen || disabledWhen.length === 0) return false;
+  return disabledWhen.some((rule) => activeKeys.has(rule));
+}
+
+function isChoiceBlocked(
+  groups: ProductOptionGroup[],
+  groupName: string,
+  choice: { label: string; disabledWhen?: string[] },
+  activeKeys: Set<string>
+): boolean {
+  const selfKey = `${groupName}::${choice.label}`;
+  // 1) If any choice currently active lists selfKey in its exclusion list (Forward: selecting A blocks B)
+  for (const g of groups) {
+    for (const c of g.choices) {
+      const cKey = `${g.name}::${c.label}`;
+      if (activeKeys.has(cKey) && c.disabledWhen?.includes(selfKey)) {
+        return true;
+      }
+    }
+  }
+  // 2) If this choice itself lists an active choice in its exclusion list (Mutual exclusion: selecting B blocks A)
+  if (choice.disabledWhen && choice.disabledWhen.some((rule) => activeKeys.has(rule))) {
+    return true;
+  }
+  return false;
+}
+
+function sanitizeSelectionMap(
+  groups: ProductOptionGroup[],
+  rawMap: Record<number, string[]>
+): Record<number, string[]> {
+  const next: Record<number, string[]> = { ...rawMap };
+  for (let pass = 0; pass < 2; pass++) {
+    const activeKeys = getActiveSelectionKeys(groups, next);
+    groups.forEach((g, gIdx) => {
+      if (isBlockedByRules(g.disabledWhen, activeKeys)) {
+        next[gIdx] = [];
+        return;
+      }
+      const allowedChoices = g.choices.filter((c) => !isChoiceBlocked(groups, g.name, c, activeKeys));
+      const allowedLabels = new Set(allowedChoices.map((c) => c.label));
+      next[gIdx] = (next[gIdx] || []).filter((lbl) => allowedLabels.has(lbl));
+    });
+  }
+  return next;
+}
+
 export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
   product,
   availableAddons,
@@ -56,7 +113,6 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
   const customGroups = useMemo(() => parseProductOptions(product?.optionsJson), [product?.optionsJson]);
   const hasCustomGroups = customGroups.length > 0;
 
-  // Dynamic selections when product defines its own option groups: groupIndex -> selected choice labels
   const [selectedMap, setSelectedMap] = useState<Record<number, string[]>>({});
 
   // Fallback state when product has no custom OptionsJson configured yet
@@ -74,14 +130,14 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
     if (groups.length > 0) {
       const initial: Record<number, string[]> = {};
       groups.forEach((g, idx) => {
-        // Auto-select first option for single-select groups (not multi-select)
-        if (!g.multiSelect && g.choices.length > 0) {
-          initial[idx] = [g.choices[0].label];
+        const defaults = g.choices.filter((c) => c.isDefault).map((c) => c.label);
+        if (defaults.length > 0) {
+          initial[idx] = g.multiSelect ? defaults : [defaults[0]];
         } else {
           initial[idx] = [];
         }
       });
-      setSelectedMap(initial);
+      setSelectedMap(sanitizeSelectionMap(groups, initial));
     } else {
       setTemp('เย็น');
       setSweetLevel(SWEET_LEVELS[0]);
@@ -94,24 +150,27 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
 
   if (!product) return null;
 
+  const activeKeys = hasCustomGroups ? getActiveSelectionKeys(customGroups, selectedMap) : new Set<string>();
+
   const toggleCustomChoice = (gIdx: number, label: string, multiSelect: boolean) => {
     setSelectedMap((prev) => {
       const current = prev[gIdx] || [];
-      if (multiSelect) {
-        const exists = current.includes(label);
-        return { ...prev, [gIdx]: exists ? current.filter((x) => x !== label) : [...current, label] };
-      }
-      return { ...prev, [gIdx]: [label] };
+      const exists = current.includes(label);
+      const updated = multiSelect
+        ? { ...prev, [gIdx]: exists ? current.filter((x) => x !== label) : [...current, label] }
+        : { ...prev, [gIdx]: exists ? [] : [label] };
+      return sanitizeSelectionMap(customGroups, updated);
     });
   };
 
-  // Compute extra price & preview total
+  // Compute extra price & preview total (ignoring disabled groups/choices)
   let customExtraPrice = 0;
   if (hasCustomGroups) {
     customGroups.forEach((g, gIdx) => {
+      if (isBlockedByRules(g.disabledWhen, activeKeys)) return;
       const picked = selectedMap[gIdx] || [];
       g.choices.forEach((c) => {
-        if (picked.includes(c.label)) {
+        if (!isChoiceBlocked(customGroups, g.name, c, activeKeys) && picked.includes(c.label)) {
           customExtraPrice += Number(c.priceDelta) || 0;
         }
       });
@@ -136,7 +195,11 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
       let pickedTempOrIce = '';
 
       customGroups.forEach((g, gIdx) => {
-        const picked = selectedMap[gIdx] || [];
+        if (isBlockedByRules(g.disabledWhen, activeKeys)) return;
+        const picked = (selectedMap[gIdx] || []).filter((lbl) => {
+          const ch = g.choices.find((c) => c.label === lbl);
+          return ch && !isChoiceBlocked(customGroups, g.name, ch, activeKeys);
+        });
         if (picked.length === 0) return;
         const joined = picked.join(', ');
         if (/หวาน|sweet/i.test(g.name) && !pickedSweet) {
@@ -191,6 +254,9 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
         <Stack spacing={1.25}>
           {hasCustomGroups ? (
             customGroups.map((group, gIdx) => {
+              if (isBlockedByRules(group.disabledWhen, activeKeys)) {
+                return null;
+              }
               const picked = selectedMap[gIdx] || [];
               return (
                 <Box key={gIdx}>
@@ -199,7 +265,8 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
                   </Typography>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {group.choices.map((choice, cIdx) => {
-                      const isSelected = picked.includes(choice.label);
+                      const isDisabled = isChoiceBlocked(customGroups, group.name, choice, activeKeys);
+                      const isSelected = !isDisabled && picked.includes(choice.label);
                       const labelText =
                         choice.priceDelta > 0
                           ? `${choice.label} (+${formatBaht(choice.priceDelta)})`
@@ -208,9 +275,10 @@ export const DrinkOptionDialog: React.FC<DrinkOptionDialogProps> = ({
                         <Chip
                           key={cIdx}
                           label={labelText}
+                          disabled={isDisabled}
                           color={isSelected ? (group.multiSelect ? 'success' : 'primary') : 'default'}
                           variant={isSelected ? 'filled' : 'outlined'}
-                          onClick={() => toggleCustomChoice(gIdx, choice.label, group.multiSelect)}
+                          onClick={() => !isDisabled && toggleCustomChoice(gIdx, choice.label, group.multiSelect)}
                         />
                       );
                     })}
